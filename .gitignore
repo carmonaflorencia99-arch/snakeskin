@@ -1,0 +1,4 @@
+config.php
+snakeskin-privado/
+*.sqlite
+registro.log

@@ -9,7 +9,8 @@ Estética negro + cromo + violeta neón, con la muñeca 3D de SnakeSkin en la po
 index.html          Página completa (estilos y scripts incluidos)
 doll-model.js       Modelo 3D de la muñeca (GLB embebido en base64)
 media/              Videos y portadas (intro del logo, turno, Lyra, maquillaje)
-docs/               Guía de estética para flyers, posts e historias
+docs/               Guía de estética y guía de los cursos online
+api/, cursos/       Venta de cursos online con Mercado Pago (PHP, ver docs/cursos-online.md)
 ```
 
 ## Cómo verla en tu compu

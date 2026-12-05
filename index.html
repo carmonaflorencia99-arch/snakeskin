@@ -452,6 +452,31 @@ footer .mega{padding:.1em 0 .15em;overflow:visible;white-space:normal;word-break
 @keyframes ldShine{0%{left:-60%}70%,100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.ld-s::after{animation:none}}
 .nogl #stage{background:radial-gradient(60% 50% at 50% 40%, #2a0a40, var(--ink))}
+
+/* ---------- cursos online ---------- */
+#cursos{padding-top:6vh;padding-bottom:14vh}
+.cur-intro{max-width:560px;color:#e4e2ea;font-size:15px;line-height:1.6;margin:0 0 3vh}
+.cur-perks{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 5vh;padding:0;list-style:none}
+.cur-perks li{font-family:var(--tech);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#e4e2ea;border:1px solid var(--line);border-radius:100px;padding:9px 14px;background:rgba(0,0,0,.6)}
+.cur-inc{margin:0;padding:12px 0 0;list-style:none;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.7;color:#9b98a6}
+.cur-inc li::before{content:"✦ ";color:#d68bff}
+.cur-buy{font:inherit;cursor:pointer;text-align:left}
+button.card{border:1px solid var(--line);width:100%}
+.card.soon{opacity:.55;cursor:default}
+.card.soon:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.cur-note{margin-top:22px;font-size:13px;color:#9b98a6}
+#compra{margin:auto;border:1px solid rgba(214,139,255,.5);border-radius:24px;background:#0b0a0e;color:#f1f0f4;padding:0;width:min(460px,calc(100vw - 32px));cursor:auto;box-shadow:0 30px 120px rgba(176,38,255,.35)}
+#compra::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
+#compra form{display:flex;flex-direction:column;gap:14px;padding:30px 26px}
+#compra h3{margin:0;font-family:var(--tech);font-weight:400;font-size:20px;letter-spacing:.03em;line-height:1.3}
+#compra p{margin:0;color:#c4c1cf;font-size:14px;line-height:1.55}
+#compra label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#e4e2ea}
+#compra input{font:16px var(--sans);color:#fff;background:#141219;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:text}
+#compra input:focus{outline:2px solid #d68bff;outline-offset:1px}
+#compra .pay{font:700 13px var(--tech);letter-spacing:.12em;text-transform:uppercase;color:#fff;border:0;border-radius:100px;padding:17px 22px;cursor:pointer;background:radial-gradient(circle at 25% 20%,#e7b8ff 0%,#b026ff 45%,#5b00a0 100%);box-shadow:0 0 30px rgba(176,38,255,.5)}
+#compra .x{position:absolute;top:14px;right:16px;background:none;border:0;color:#c4c1cf;font-size:26px;cursor:pointer;line-height:1}
+#compra .trap{position:absolute;left:-9999px}
+#compra small{color:#8e8a9c;font-size:12px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -476,6 +501,7 @@ footer .mega{padding:.1em 0 .15em;overflow:visible;white-space:normal;word-break
   <ul>
     <li><a href="#servicios">Servicios</a></li>
     <li><a href="#experiencia">Experiencia</a></li>
+    <li><a href="#cursos">Cursos</a></li>
     <li><a href="#academy">Academy</a></li>
     <li><a class="nav-book" href="https://snakeskinlashstudio.setmore.com/" target="_blank" rel="noopener">Reservar<span class="d-only"> turno</span></a></li>
   </ul>
@@ -723,6 +749,55 @@ footer .mega{padding:.1em 0 .15em;overflow:visible;white-space:normal;word-break
       </div>
     </div>
   </section>
+
+  <!-- CURSOS ONLINE -->
+  <section id="cursos">
+    <span class="tag fade">SnakeSkin Online</span>
+    <h2 class="exp-title io" style="margin-bottom:3vh"><span class="reveal"><span>Mini cursos</span></span><span class="reveal"><span><em>online</em></span></span></h2>
+    <p class="cur-intro fade">Temas puntuales, al grano y a precio accesible. Todo lo que uso en mi estudio, para que lo aprendas a tu ritmo desde el celu.</p>
+    <ul class="cur-perks fade">
+      <li>Acceso inmediato</li><li>Te llega por email</li><li>Certificado incluido</li><li>Para siempre</li>
+    </ul>
+    <div class="cards cards-4">
+      <button type="button" class="card cur-buy fade" data-hover data-curso="mapping" data-titulo="Mapping y diseño de mirada" data-precio="$9.900">
+        <div class="card-top"><span class="card-cat">Guía + plantillas</span><span class="card-dur">Nuevo</span></div>
+        <h4>Mapping y diseño de mirada</h4>
+        <p>Cómo leer cada ojo y diseñar el set que lo favorece: 11 tipos de ojo y 7 estilos con sus mapping charts.</p>
+        <ul class="cur-inc"><li>Guía ilustrada de 41 páginas</li><li>Fotos reales y mapas en mm</li><li>Plantillas y ficha para el celu</li><li>Certificado con tu nombre</li></ul>
+        <div class="card-bottom"><span class="card-price">$9.900</span><span class="card-cta">Comprar <b>→</b></span></div>
+      </button>
+      <div class="card soon fade" aria-disabled="true">
+        <div class="card-top"><span class="card-cat">Mini curso</span><span class="card-dur">Próximamente</span></div>
+        <h4>Adhesivo en clima seco</h4>
+        <p>Humedad, Zonda y retención: cómo manejar el pegamento en Mendoza para que el set dure.</p>
+      </div>
+      <div class="card soon fade" aria-disabled="true">
+        <div class="card-top"><span class="card-cat">Guía</span><span class="card-dur">Próximamente</span></div>
+        <h4>Fibras, curvas y largos</h4>
+        <p>Qué curva, grosor y largo usar en cada caso, sin comprar de más ni dañar la pestaña natural.</p>
+      </div>
+      <div class="card soon fade" aria-disabled="true">
+        <div class="card-top"><span class="card-cat">Mini curso</span><span class="card-dur">Próximamente</span></div>
+        <h4>Clientas por Instagram</h4>
+        <p>Lecciones cortas para armar tu perfil, mostrar tu trabajo y llenar tu agenda.</p>
+      </div>
+    </div>
+    <p class="cur-note fade">Pagás con Mercado Pago y el curso te llega al instante a tu email. ¿Buscás práctica con modelo real? Mirá el curso presencial acá abajo.</p>
+  </section>
+
+  <dialog id="compra" aria-labelledby="compra-t">
+    <form method="post" action="api/comprar.php">
+      <button type="button" class="x" aria-label="Cerrar" data-cerrar>×</button>
+      <h3 id="compra-t">Mapping y diseño de mirada</h3>
+      <p>Completá tus datos y te llevamos a pagar con Mercado Pago. El curso te llega a tu email apenas se aprueba el pago.</p>
+      <input type="hidden" name="curso" value="mapping">
+      <label>Nombre y apellido <small>Así va a salir en tu certificado</small><input name="nombre" required minlength="3" maxlength="80" autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email" inputmode="email"></label>
+      <label class="trap" aria-hidden="true">Web<input name="web" tabindex="-1" autocomplete="off"></label>
+      <button class="pay" type="submit">Pagar <span data-precio>$9.900</span> con Mercado Pago</button>
+      <small>Pago seguro procesado por Mercado Pago. Tarjeta, débito o dinero en cuenta.</small>
+    </form>
+  </dialog>
 
   <!-- CTA -->
   <section id="reservar">
@@ -1258,6 +1333,21 @@ if(!lite){
   const go=()=> (window.requestIdleCallback ? requestIdleCallback(loadMuse,{timeout:4000}) : setTimeout(loadMuse,1500));
   if(document.readyState==='complete') setTimeout(go,1200); else addEventListener('load',()=>setTimeout(go,1200));
 }
+</script>
+<script>
+(function(){
+  const d=document.getElementById('compra'); if(!d) return;
+  document.querySelectorAll('.cur-buy').forEach(b=>b.addEventListener('click',()=>{
+    d.querySelector('[name=curso]').value=b.dataset.curso;
+    d.querySelector('#compra-t').textContent=b.dataset.titulo;
+    d.querySelector('[data-precio]').textContent=b.dataset.precio;
+    d.showModal(); d.querySelector('[name=nombre]').focus();
+  }));
+  d.querySelector('[data-cerrar]').addEventListener('click',()=>d.close());
+  d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
+  window.addEventListener('pageshow',()=>{ const b=d.querySelector('.pay'); if(b.disabled){ b.disabled=false; b.innerHTML=b.dataset.html; } });
+  d.querySelector('form').addEventListener('submit',e=>{ const b=e.target.querySelector('.pay'); b.dataset.html=b.innerHTML; b.disabled=true; b.textContent='Conectando con Mercado Pago…'; });
+})();
 </script>
 </body>
 </html>
