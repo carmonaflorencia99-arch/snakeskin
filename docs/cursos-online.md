@@ -22,6 +22,7 @@ api/webhook-mp.php         Recibe los avisos de Mercado Pago
 cursos/gracias.php         Pantalla al volver de pagar
 cursos/descargar.php       Descarga protegida
 cursos/certificado.php     Certificado con el nombre (se guarda como PDF)
+cursos/panel.php           Panel privado: ventas, links y reenvío del email
 config.example.php         Modelo de configuración
 ```
 

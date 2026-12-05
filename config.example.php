@@ -11,8 +11,14 @@ return [
     // Casilla de tu dominio creada en Hostinger (Emails), desde la que salen los cursos
     'mail_from' => 'cursos@snakeskinlash.com',
 
+    // Contraseña de esa casilla: con esto los emails salen autenticados y llegan mucho mejor
+    'smtp_password' => '',
+
     // Opcional: a dónde te llega el aviso de cada venta
     'mail_copia' => '',
+
+    // Clave para entrar al panel de ventas: /cursos/panel.php?clave=ESTA_CLAVE (inventá una larga)
+    'clave_panel' => '',
 
     'whatsapp_url' => 'https://wa.me/5492616716742',
 

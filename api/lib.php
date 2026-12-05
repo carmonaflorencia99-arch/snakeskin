@@ -201,24 +201,91 @@ function enviar_email_entrega(array $orden): bool
         . '<p style="font-size:14px;color:#8E8A9C;margin:28px 0 0">Flor · SnakeSkin Lash Studio · Mendoza</p>'
         . '</div></body></html>';
 
-    $desde = cfg()['mail_from'];
-    $asunto = '=?UTF-8?B?' . base64_encode('Tu curso: ' . $c['titulo']) . '?=';
-    $headers = implode("\r\n", [
-        'MIME-Version: 1.0',
-        'Content-Type: text/html; charset=UTF-8',
-        'From: =?UTF-8?B?' . base64_encode('SnakeSkin Lash Studio') . "?= <$desde>",
-        "Reply-To: $desde",
-    ]);
-    $ok = mail($orden['email'], $asunto, $html, $headers, '-f' . $desde);
+    $ok = enviar_mail($orden['email'], 'Tu curso: ' . $c['titulo'], $html);
     if (!$ok) {
-        registrar("No se pudo enviar el email de la orden {$orden['ref']}");
+        registrar("No se pudo enviar el email de la orden {$orden['ref']} a {$orden['email']}");
         return false;
     }
+    registrar("Email del curso enviado a {$orden['email']} (orden {$orden['ref']})");
     if (!empty(cfg()['mail_copia'])) {
-        @mail(cfg()['mail_copia'], '=?UTF-8?B?' . base64_encode('Nueva venta: ' . $c['titulo']) . '?=',
-            'Vendiste ' . $c['titulo'] . ' a ' . $orden['nombre'] . ' (' . $orden['email'] . ').', 'From: ' . $desde);
+        enviar_mail(cfg()['mail_copia'], 'Nueva venta: ' . $c['titulo'],
+            '<p>Vendiste <b>' . h($c['titulo']) . '</b> a ' . h($orden['nombre']) . ' (' . h($orden['email']) . ').</p>');
     }
-    return $ok;
+    return true;
+}
+
+// Envía un email HTML. Si config.php tiene la contraseña de la casilla, sale
+// autenticado por el servidor de correo de Hostinger (llega mucho mejor);
+// si no, usa la función mail() de PHP.
+function enviar_mail(string $para, string $asunto, string $html): bool
+{
+    $desde = cfg()['mail_from'];
+    $asuntoEnc = '=?UTF-8?B?' . base64_encode($asunto) . '?=';
+    $deEnc = '=?UTF-8?B?' . base64_encode('SnakeSkin Lash Studio') . "?= <$desde>";
+    if (empty(cfg()['smtp_password'])) {
+        $headers = implode("\r\n", ['MIME-Version: 1.0', 'Content-Type: text/html; charset=UTF-8', "From: $deEnc", "Reply-To: $desde"]);
+        return mail($para, $asuntoEnc, $html, $headers, '-f' . $desde);
+    }
+    try {
+        smtp_enviar($para, $asuntoEnc, $deEnc, $desde, $html);
+        return true;
+    } catch (Throwable $e) {
+        registrar('SMTP: ' . $e->getMessage());
+        return false;
+    }
+}
+
+function smtp_enviar(string $para, string $asuntoEnc, string $deEnc, string $desde, string $html): void
+{
+    $host = cfg()['smtp_host'] ?? 'smtp.hostinger.com';
+    $port = (int) (cfg()['smtp_port'] ?? 465);
+    $seg  = cfg()['smtp_seguridad'] ?? 'ssl';
+    $dir  = ($seg === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . $port;
+    $fp = @stream_socket_client($dir, $errno, $errstr, 20);
+    if (!$fp) throw new RuntimeException("no conecta a $host:$port ($errstr)");
+    stream_set_timeout($fp, 20);
+    $leer = function (int $esperado) use ($fp): void {
+        $resp = '';
+        while (($linea = fgets($fp, 1024)) !== false) {
+            $resp .= $linea;
+            if (strlen($linea) < 4 || $linea[3] !== '-') break;
+        }
+        if ((int) substr($resp, 0, 3) !== $esperado) throw new RuntimeException('respuesta inesperada: ' . trim($resp));
+    };
+    $cmd = function (string $c, int $esperado) use ($fp, $leer): void {
+        fwrite($fp, $c . "\r\n");
+        $leer($esperado);
+    };
+    $leer(220);
+    $cmd('EHLO snakeskinlash.com', 250);
+    if ($seg === 'tls') {
+        $cmd('STARTTLS', 220);
+        stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
+        $cmd('EHLO snakeskinlash.com', 250);
+    }
+    $cmd('AUTH LOGIN', 334);
+    $cmd(base64_encode(cfg()['smtp_usuario'] ?? $desde), 334);
+    $cmd(base64_encode(cfg()['smtp_password']), 235);
+    $cmd("MAIL FROM:<$desde>", 250);
+    $cmd("RCPT TO:<$para>", 250);
+    $cmd('DATA', 354);
+    $msg = implode("\r\n", [
+        'Date: ' . date('r'),
+        "From: $deEnc",
+        "To: <$para>",
+        "Reply-To: $desde",
+        "Subject: $asuntoEnc",
+        'Message-ID: <' . bin2hex(random_bytes(12)) . '@snakeskinlash.com>',
+        'MIME-Version: 1.0',
+        'Content-Type: text/html; charset=UTF-8',
+        'Content-Transfer-Encoding: base64',
+        '',
+        rtrim(chunk_split(base64_encode($html), 76, "\r\n")),
+    ]);
+    fwrite($fp, $msg . "\r\n.\r\n");
+    $leer(250);
+    fwrite($fp, "QUIT\r\n");
+    fclose($fp);
 }
 
 // ---------- Utilidades ----------
