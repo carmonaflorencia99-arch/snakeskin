@@ -81,6 +81,27 @@ function db(): PDO
         descargas INTEGER NOT NULL DEFAULT 0
     )
     SQL);
+    $pdo->exec(<<<'SQL'
+        CREATE TABLE IF NOT EXISTS vouchers (
+        ref TEXT PRIMARY KEY,
+        codigo TEXT UNIQUE NOT NULL,
+        servicio TEXT NOT NULL,
+        precio INTEGER NOT NULL,
+        comprador TEXT NOT NULL,
+        email TEXT NOT NULL,
+        para TEXT NOT NULL,
+        email_para TEXT,
+        mensaje TEXT,
+        estado TEXT NOT NULL DEFAULT 'pendiente',
+        payment_id TEXT,
+        token TEXT UNIQUE,
+        creado TEXT NOT NULL,
+        pagado TEXT,
+        vence TEXT,
+        canjeado TEXT,
+        email_enviado INTEGER NOT NULL DEFAULT 0
+    )
+    SQL);
     return $pdo;
 }
 
@@ -136,7 +157,9 @@ function procesar_pago(string $payment_id): ?array
 {
     if (!preg_match('/^\d{1,20}$/', $payment_id)) return null;
     $pago = mp('GET', '/v1/payments/' . $payment_id);
-    $orden = orden_por_ref((string) ($pago['external_reference'] ?? ''));
+    $ref = (string) ($pago['external_reference'] ?? '');
+    if (str_starts_with($ref, 'VC-')) return procesar_pago_voucher($pago, $payment_id);
+    $orden = orden_por_ref($ref);
     if (!$orden) return null;
 
     if (($pago['status'] ?? '') !== 'approved') return $orden;
@@ -286,6 +309,140 @@ function smtp_enviar(string $para, string $asuntoEnc, string $deEnc, string $des
     $leer(250);
     fwrite($fp, "QUIT\r\n");
     fclose($fp);
+}
+
+// ---------- Vouchers de regalo ----------
+// Servicios que se pueden regalar. Para cambiar precios o sumar servicios,
+// editá esta lista (el precio va en pesos, sin puntos).
+function servicios_voucher(): array
+{
+    return [
+        'clasicas'   => ['titulo' => 'Extensiones clásicas',            'precio' => 32000],
+        'volumen'    => ['titulo' => 'Volumen tecnológico',             'precio' => 35000],
+        'wet'        => ['titulo' => 'Wet effect',                      'precio' => 36000],
+        'fantasia'   => ['titulo' => 'Efecto fantasía (Kim K, Foxy, Anime)', 'precio' => 40000],
+        'lifting'    => ['titulo' => 'Lifting de pestañas',             'precio' => 25000],
+        'lifting-tinte' => ['titulo' => 'Lifting + tinte',              'precio' => 28000],
+        'laminado'   => ['titulo' => 'Laminado + diseño de cejas',      'precio' => 25000],
+        'maquillaje' => ['titulo' => 'Maquillaje social',               'precio' => 90000],
+        'glow'       => ['titulo' => 'The Ultimate Glow (combo)',       'precio' => 45000],
+    ];
+}
+
+function voucher_por_ref(string $ref): ?array
+{
+    $st = db()->prepare('SELECT * FROM vouchers WHERE ref = ?');
+    $st->execute([$ref]);
+    return $st->fetch() ?: null;
+}
+
+function voucher_por_token(string $token): ?array
+{
+    if (!preg_match('/^[a-f0-9]{48}$/', $token)) return null;
+    $st = db()->prepare("SELECT * FROM vouchers WHERE token = ? AND estado IN ('pagado','canjeado')");
+    $st->execute([$token]);
+    return $st->fetch() ?: null;
+}
+
+function nuevo_codigo_voucher(): string
+{
+    $abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    do {
+        $c = 'SNK-';
+        for ($i = 0; $i < 6; $i++) $c .= $abc[random_int(0, strlen($abc) - 1)];
+        $st = db()->prepare('SELECT 1 FROM vouchers WHERE codigo = ?');
+        $st->execute([$c]);
+    } while ($st->fetch());
+    return $c;
+}
+
+function procesar_pago_voucher(array $pago, string $payment_id): ?array
+{
+    $v = voucher_por_ref((string) $pago['external_reference']);
+    if (!$v) return null;
+    if (($pago['status'] ?? '') !== 'approved') return $v;
+    if ((float) ($pago['transaction_amount'] ?? 0) + 0.01 < (float) $v['precio'] || ($pago['currency_id'] ?? '') !== 'ARS') {
+        registrar("Pago $payment_id con monto o moneda distintos al voucher {$v['ref']}");
+        return $v;
+    }
+    if ($v['estado'] === 'pendiente') {
+        $dias = (int) (cfg()['voucher_dias'] ?? 90);
+        $st = db()->prepare("UPDATE vouchers SET estado = 'pagado', payment_id = ?, token = ?, pagado = ?, vence = ?
+                             WHERE ref = ? AND estado = 'pendiente'");
+        $st->execute([$payment_id, bin2hex(random_bytes(24)), date('c'), date('Y-m-d', strtotime("+$dias days")), $v['ref']]);
+        $v = voucher_por_ref($v['ref']);
+    }
+    if (!(int) $v['email_enviado']) {
+        $marca = db()->prepare('UPDATE vouchers SET email_enviado = 1 WHERE ref = ? AND email_enviado = 0');
+        $marca->execute([$v['ref']]);
+        if ($marca->rowCount() === 1 && !enviar_email_voucher($v)) {
+            db()->prepare('UPDATE vouchers SET email_enviado = 0 WHERE ref = ?')->execute([$v['ref']]);
+        }
+        $v = voucher_por_ref($v['ref']);
+    }
+    return $v;
+}
+
+function url_voucher(array $v): string
+{
+    return url('vouchers/ver.php?t=' . $v['token']);
+}
+
+function whatsapp_voucher(array $v): string
+{
+    $num = cfg()['whatsapp_numero'] ?? '5492616716742';
+    $txt = 'Hola Flor! Tengo un voucher de regalo (código ' . $v['codigo'] . ') para ' . servicios_voucher()[$v['servicio']]['titulo'] . ' y quiero agendar un turno 🐍';
+    return 'https://wa.me/' . $num . '?text=' . rawurlencode($txt);
+}
+
+function pasos_voucher_html(array $v): string
+{
+    return '<ol style="margin:0;padding-left:20px;font-size:15px;line-height:1.7;color:#E4E2EA">'
+        . '<li>Escribí al WhatsApp de SnakeSkin: <b>+54 9 261 671-6742</b>.</li>'
+        . '<li>Decí: <i>"Tengo un voucher y quiero agendar un turno"</i> y pasá el código <b>' . h($v['codigo']) . '</b>.</li>'
+        . '<li>Flor te confirma día y horario. El voucher ya está pago, así que <b>no necesitás dejar seña</b>.</li>'
+        . '<li>Usalo antes del <b>' . h(fecha_es($v['vence'])) . '</b>. Es válido para una sesión de este servicio y no se cambia por dinero.</li>'
+        . '</ol>';
+}
+
+function enviar_email_voucher(array $v): bool
+{
+    $s = servicios_voucher()[$v['servicio']] ?? ['titulo' => $v['servicio']];
+    $boton = fn(string $href, string $txt) => '<p style="margin:0 0 12px"><a href="' . h($href) . '" style="display:inline-block;padding:14px 22px;border-radius:100px;background:#B026FF;color:#ffffff;text-decoration:none;font-weight:700">' . h($txt) . ' →</a></p>';
+    $tarjeta = '<div style="border:1px solid #6d3a8f;border-radius:18px;padding:22px;margin:0 0 24px;background:#141219">'
+        . '<p style="letter-spacing:.3em;font-size:11px;color:#D68BFF;margin:0 0 10px">GIFT VOUCHER</p>'
+        . '<p style="font-size:22px;font-weight:700;margin:0 0 6px">' . h($s['titulo']) . '</p>'
+        . '<p style="font-size:15px;color:#E4E2EA;margin:0 0 4px">Para: <b>' . h($v['para']) . '</b></p>'
+        . '<p style="font-size:15px;color:#E4E2EA;margin:0 0 12px">De: <b>' . h($v['comprador']) . '</b></p>'
+        . ($v['mensaje'] ? '<p style="font-size:15px;font-style:italic;color:#C4C1CF;margin:0 0 12px">"' . h($v['mensaje']) . '"</p>' : '')
+        . '<p style="font-size:13px;color:#8E8A9C;margin:0">Código <b style="color:#fff;letter-spacing:.12em">' . h($v['codigo']) . '</b> · válido hasta el ' . h(fecha_es($v['vence'])) . '</p></div>';
+    $pie = '<p style="font-size:14px;color:#8E8A9C;margin:28px 0 0">Flor · SnakeSkin Lash Studio · Mendoza</p></div></body></html>';
+    $ini = '<!doctype html><html><body style="margin:0;background:#0A090D;font-family:Arial,sans-serif;color:#F1F0F4"><div style="max-width:560px;margin:0 auto;padding:40px 28px">'
+        . '<p style="letter-spacing:.3em;font-size:12px;color:#D68BFF;margin:0 0 18px">SNAKESKIN LASH STUDIO</p>';
+
+    // A quien compró
+    $html = $ini . '<h1 style="font-size:24px;margin:0 0 16px">¡Gracias, ' . h(primer_nombre($v['comprador'])) . '! Tu regalo está listo 🎁</h1>'
+        . '<p style="font-size:16px;line-height:1.6;color:#E4E2EA;margin:0 0 20px">Abrí el voucher para imprimirlo, guardarlo en PDF o mandárselo a ' . h(primer_nombre($v['para'])) . ' por WhatsApp.</p>'
+        . $tarjeta . $boton(url_voucher($v), 'Ver e imprimir el voucher')
+        . '<p style="font-size:16px;font-weight:700;margin:24px 0 10px">Cómo se usa</p>' . pasos_voucher_html($v) . $pie;
+    $ok = enviar_mail($v['email'], 'Tu voucher de regalo para ' . $v['para'], $html);
+    if (!$ok) { registrar("No se pudo enviar el voucher {$v['codigo']} a {$v['email']}"); return false; }
+    registrar("Voucher {$v['codigo']} enviado a {$v['email']}");
+
+    // A quien recibe el regalo (si dejaron su email)
+    if (!empty($v['email_para'])) {
+        $html2 = $ini . '<h1 style="font-size:24px;margin:0 0 16px">¡' . h(primer_nombre($v['para'])) . ', tenés un regalo! 💜</h1>'
+            . '<p style="font-size:16px;line-height:1.6;color:#E4E2EA;margin:0 0 20px">' . h($v['comprador']) . ' te regaló una sesión en SnakeSkin.</p>'
+            . $tarjeta . $boton(whatsapp_voucher($v), 'Agendar mi turno por WhatsApp') . $boton(url_voucher($v), 'Ver mi voucher')
+            . '<p style="font-size:16px;font-weight:700;margin:24px 0 10px">Cómo se usa</p>' . pasos_voucher_html($v) . $pie;
+        if (enviar_mail($v['email_para'], $v['comprador'] . ' te regaló una sesión en SnakeSkin 🎁', $html2)) registrar("Voucher {$v['codigo']} enviado también a {$v['email_para']}");
+        else registrar("No se pudo enviar el voucher {$v['codigo']} a {$v['email_para']}");
+    }
+    if (!empty(cfg()['mail_copia'])) {
+        enviar_mail(cfg()['mail_copia'], 'Nuevo voucher vendido: ' . $s['titulo'],
+            '<p>Vendiste un voucher de <b>' . h($s['titulo']) . '</b> ($' . number_format((int) $v['precio'], 0, ',', '.') . ').</p><p>Compró: ' . h($v['comprador']) . ' (' . h($v['email']) . ')<br>Para: ' . h($v['para']) . '<br>Código: <b>' . h($v['codigo']) . '</b> · vence ' . h(fecha_es($v['vence'])) . '</p>');
+    }
+    return true;
 }
 
 // ---------- Utilidades ----------

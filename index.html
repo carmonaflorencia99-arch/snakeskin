@@ -485,6 +485,25 @@ button.card{border:1px solid var(--line);width:100%}
 #compra .x{position:absolute;top:14px;right:16px;background:none;border:0;color:#c4c1cf;font-size:26px;cursor:pointer;line-height:1}
 #compra .trap{position:absolute;left:-9999px}
 #compra small{color:#8e8a9c;font-size:12px;line-height:1.5}
+#regalo{margin:auto;border:1px solid rgba(214,139,255,.5);border-radius:24px;background:#0b0a0e;color:#f1f0f4;padding:0;width:min(460px,calc(100vw - 32px));cursor:auto;box-shadow:0 30px 120px rgba(176,38,255,.35)}
+#regalo::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(4px)}
+#regalo form{display:flex;flex-direction:column;gap:14px;padding:30px 26px}
+#regalo h3{margin:0;font-family:var(--tech);font-weight:400;font-size:20px;letter-spacing:.03em;line-height:1.3}
+#regalo p{margin:0;color:#c4c1cf;font-size:14px;line-height:1.55}
+#regalo label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#e4e2ea}
+#regalo input{font:16px var(--sans);color:#fff;background:#141219;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:text}
+#regalo input:focus{outline:2px solid #d68bff;outline-offset:1px}
+#regalo .pay{font:700 13px var(--tech);letter-spacing:.12em;text-transform:uppercase;color:#fff;border:0;border-radius:100px;padding:17px 22px;cursor:pointer;background:radial-gradient(circle at 25% 20%,#e7b8ff 0%,#b026ff 45%,#5b00a0 100%);box-shadow:0 0 30px rgba(176,38,255,.5)}
+#regalo .x{position:absolute;top:14px;right:16px;background:none;border:0;color:#c4c1cf;font-size:26px;cursor:pointer;line-height:1}
+#regalo .trap{position:absolute;left:-9999px}
+#regalo small{color:#8e8a9c;font-size:12px;line-height:1.5}
+#vouchers{padding-top:6vh;padding-bottom:10vh}
+.vc-buy{font:inherit;cursor:pointer;text-align:left}
+#regalo textarea{font:16px var(--sans);color:#fff;background:#141219;border:1px solid var(--line);border-radius:14px;padding:14px 16px;resize:none}
+#regalo label small{color:#8e8a9c;font-size:11.5px}
+#regalo .vc-k{font-family:var(--tech);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#d68bff}
+#regalo form{max-height:calc(100dvh - 40px);overflow:auto}
+@media (max-width:600px){#vouchers .cards-3{grid-template-columns:1fr 1fr;gap:10px}#vouchers .card{padding:16px 14px 14px;gap:8px}#vouchers .card h4{font-size:14px;line-height:1.3}#vouchers .card-dur{display:none}#vouchers .card-bottom{flex-direction:column;align-items:flex-start;gap:6px}#vouchers .card-price{font-size:16px}}
 </style>
 </head>
 <body>
@@ -509,6 +528,7 @@ button.card{border:1px solid var(--line);width:100%}
   <ul>
     <li><a href="#servicios">Servicios</a></li>
     <li><a href="#experiencia">Experiencia</a></li>
+    <li><a href="#vouchers">Vouchers</a></li>
     <li class="nav-cur"><a href="#cursos">Cursos</a></li>
     <li><a href="#academy">Academy</a></li>
     <li><a class="nav-book" href="https://snakeskinlashstudio.setmore.com/" target="_blank" rel="noopener">Reservar<span class="d-only"> turno</span></a></li>
@@ -669,8 +689,82 @@ button.card{border:1px solid var(--line);width:100%}
       </div>
     </div>
 
-    <p class="svc-foot fade">¿No sabés cuál elegir? Reservá el que más te guste y lo ajustamos juntas en el turno. <a href="https://snakeskinlashstudio.setmore.com/" target="_blank" rel="noopener">Ir a la agenda →</a></p>
+    <p class="svc-foot fade">¿Es para regalar? <a href="#vouchers">Comprá un voucher</a>. ¿No sabés cuál elegir? Reservá el que más te guste y lo ajustamos juntas en el turno. <a href="https://snakeskinlashstudio.setmore.com/" target="_blank" rel="noopener">Ir a la agenda →</a></p>
   </section>
+
+  <!-- VOUCHERS -->
+  <section id="vouchers">
+    <span class="tag fade">Gift vouchers</span>
+    <h2 class="exp-title io" style="margin-bottom:3vh"><span class="reveal"><span>Regalá una</span></span><span class="reveal"><span><em>mirada</em></span></span></h2>
+    <p class="cur-intro fade">Elegí el servicio, pagás con Mercado Pago y te llega al instante por email un voucher con el nombre de quien lo recibe, listo para imprimir o mandar por WhatsApp.</p>
+    <ul class="cur-perks fade"><li>Llega al instante</li><li>Con su nombre y tu mensaje</li><li>Válido por 3 meses</li><li>Sin seña al agendar</li></ul>
+    <div class="cards cards-3">
+      <button type="button" class="card vc-buy fade" data-hover data-servicio="clasicas" data-titulo="Extensiones clásicas" data-precio="$32.000">
+        <div class="card-top"><span class="card-cat">Pestañas</span><span class="card-dur">Voucher</span></div>
+        <h4>Extensiones clásicas</h4>
+        <div class="card-bottom"><span class="card-price">$32.000</span><span class="card-cta">Regalar <b>→</b></span></div>
+      </button>
+      <button type="button" class="card vc-buy fade" data-hover data-servicio="volumen" data-titulo="Volumen tecnológico" data-precio="$35.000">
+        <div class="card-top"><span class="card-cat">Pestañas</span><span class="card-dur">Voucher</span></div>
+        <h4>Volumen tecnológico</h4>
+        <div class="card-bottom"><span class="card-price">$35.000</span><span class="card-cta">Regalar <b>→</b></span></div>
+      </button>
+      <button type="button" class="card vc-buy fade" data-hover data-servicio="wet" data-titulo="Wet effect" data-precio="$36.000">
+        <div class="card-top"><span class="card-cat">Pestañas</span><span class="card-dur">Voucher</span></div>
+        <h4>Wet effect</h4>
+        <div class="card-bottom"><span class="card-price">$36.000</span><span class="card-cta">Regalar <b>→</b></span></div>
+      </button>
+      <button type="button" class="card vc-buy fade" data-hover data-servicio="fantasia" data-titulo="Efecto fantasía" data-precio="$40.000">
+        <div class="card-top"><span class="card-cat">Kim K · Foxy · Anime</span><span class="card-dur">Voucher</span></div>
+        <h4>Efecto fantasía</h4>
+        <div class="card-bottom"><span class="card-price">$40.000</span><span class="card-cta">Regalar <b>→</b></span></div>
+      </button>
+      <button type="button" class="card vc-buy fade" data-hover data-servicio="lifting" data-titulo="Lifting de pestañas" data-precio="$25.000">
+        <div class="card-top"><span class="card-cat">Lifting</span><span class="card-dur">Voucher</span></div>
+        <h4>Lifting de pestañas</h4>
+        <div class="card-bottom"><span class="card-price">$25.000</span><span class="card-cta">Regalar <b>→</b></span></div>
+      </button>
+      <button type="button" class="card vc-buy fade" data-hover data-servicio="lifting-tinte" data-titulo="Lifting + tinte" data-precio="$28.000">
+        <div class="card-top"><span class="card-cat">Lifting</span><span class="card-dur">Voucher</span></div>
+        <h4>Lifting + tinte</h4>
+        <div class="card-bottom"><span class="card-price">$28.000</span><span class="card-cta">Regalar <b>→</b></span></div>
+      </button>
+      <button type="button" class="card vc-buy fade" data-hover data-servicio="laminado" data-titulo="Laminado + diseño de cejas" data-precio="$25.000">
+        <div class="card-top"><span class="card-cat">Cejas</span><span class="card-dur">Voucher</span></div>
+        <h4>Laminado + diseño de cejas</h4>
+        <div class="card-bottom"><span class="card-price">$25.000</span><span class="card-cta">Regalar <b>→</b></span></div>
+      </button>
+      <button type="button" class="card vc-buy fade" data-hover data-servicio="glow" data-titulo="The Ultimate Glow" data-precio="$45.000">
+        <div class="card-top"><span class="card-cat">Combo</span><span class="card-dur">Voucher</span></div>
+        <h4>The Ultimate Glow</h4>
+        <div class="card-bottom"><span class="card-price">$45.000</span><span class="card-cta">Regalar <b>→</b></span></div>
+      </button>
+      <button type="button" class="card vc-buy fade" data-hover data-servicio="maquillaje" data-titulo="Maquillaje social" data-precio="$90.000">
+        <div class="card-top"><span class="card-cat">Make up</span><span class="card-dur">Voucher</span></div>
+        <h4>Maquillaje social</h4>
+        <div class="card-bottom"><span class="card-price">$90.000</span><span class="card-cta">Regalar <b>→</b></span></div>
+      </button>
+    </div>
+    <p class="cur-note fade">Para usarlo, quien lo recibe escribe al WhatsApp <b>"Tengo un voucher y quiero agendar un turno"</b> con su código, y coordinamos día y horario.</p>
+  </section>
+
+  <dialog id="regalo" aria-labelledby="regalo-t">
+    <form method="post" action="api/voucher.php">
+      <button type="button" class="x" aria-label="Cerrar" data-cerrar>×</button>
+      <p class="vc-k">Voucher de regalo</p>
+      <h3 id="regalo-t">Extensiones clásicas</h3>
+      <p>Pagás con Mercado Pago y el voucher te llega a tu email apenas se aprueba el pago.</p>
+      <input type="hidden" name="servicio" value="clasicas">
+      <label>¿Para quién es? <small>Así aparece en el voucher</small><input name="para" required minlength="2" maxlength="60" autocomplete="off"></label>
+      <label>Tu nombre <small>"De parte de…"</small><input name="comprador" required minlength="2" maxlength="80" autocomplete="name"></label>
+      <label>Tu email <small>Ahí te llega el voucher</small><input name="email" type="email" required autocomplete="email" inputmode="email"></label>
+      <label>Dedicatoria <small>Opcional, hasta 200 letras</small><textarea name="mensaje" maxlength="200" rows="2"></textarea></label>
+      <label>Email de quien lo recibe <small>Opcional: también se lo mandamos a ella</small><input name="email_para" type="email" autocomplete="off" inputmode="email"></label>
+      <label class="trap" aria-hidden="true">Web<input name="web" tabindex="-1" autocomplete="off"></label>
+      <button class="pay" type="submit">Pagar <span data-precio>$32.000</span> con Mercado Pago</button>
+      <small>Válido por 3 meses para una sesión del servicio elegido. Pago seguro procesado por Mercado Pago.</small>
+    </form>
+  </dialog>
 
   <!-- EXPERIENCE -->
   <section id="experiencia">
@@ -1350,6 +1444,21 @@ if(!lite){
     d.querySelector('#compra-t').textContent=b.dataset.titulo;
     d.querySelector('[data-precio]').textContent=b.dataset.precio;
     d.showModal(); d.querySelector('[name=nombre]').focus();
+  }));
+  d.querySelector('[data-cerrar]').addEventListener('click',()=>d.close());
+  d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
+  window.addEventListener('pageshow',()=>{ const b=d.querySelector('.pay'); if(b.disabled){ b.disabled=false; b.innerHTML=b.dataset.html; } });
+  d.querySelector('form').addEventListener('submit',e=>{ const b=e.target.querySelector('.pay'); b.dataset.html=b.innerHTML; b.disabled=true; b.textContent='Conectando con Mercado Pago…'; });
+})();
+</script>
+<script>
+(function(){
+  const d=document.getElementById('regalo'); if(!d) return;
+  document.querySelectorAll('.vc-buy').forEach(b=>b.addEventListener('click',()=>{
+    d.querySelector('[name=servicio]').value=b.dataset.servicio;
+    d.querySelector('#regalo-t').textContent=b.dataset.titulo;
+    d.querySelector('[data-precio]').textContent=b.dataset.precio;
+    d.showModal(); d.querySelector('[name=para]').focus();
   }));
   d.querySelector('[data-cerrar]').addEventListener('click',()=>d.close());
   d.addEventListener('click',e=>{ if(e.target===d) d.close(); });

@@ -10,6 +10,7 @@ $orden = null;
 if ($payment_id !== '' && $payment_id !== 'null') {
     try { $orden = procesar_pago($payment_id); } catch (Throwable $e) { $orden = null; }
 }
+$orden = ($orden && isset($orden['curso'])) ? $orden : null;
 $pagado = $orden && $orden['estado'] === 'pagado';
 $pendiente = !$pagado && in_array($estado_url, ['pending', 'in_process'], true);
 ?><!doctype html>
