@@ -366,7 +366,7 @@ function procesar_pago_voucher(array $pago, string $payment_id): ?array
         return $v;
     }
     if ($v['estado'] === 'pendiente') {
-        $dias = (int) (cfg()['voucher_dias'] ?? 90);
+        $dias = (int) (cfg()['voucher_dias'] ?? 30);
         $st = db()->prepare("UPDATE vouchers SET estado = 'pagado', payment_id = ?, token = ?, pagado = ?, vence = ?
                              WHERE ref = ? AND estado = 'pendiente'");
         $st->execute([$payment_id, bin2hex(random_bytes(24)), date('c'), date('Y-m-d', strtotime("+$dias days")), $v['ref']]);
