@@ -24,7 +24,9 @@ $c = cursos()[$orden['curso']];
 body{margin:0;background:#1a1720;font-family:Manrope,Arial,sans-serif;color:#F1F0F4;display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px}
 .bar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .bar button{font:700 15px Manrope,Arial,sans-serif;padding:14px 24px;border-radius:100px;border:0;cursor:pointer;color:#fff;background:radial-gradient(circle at 25% 20%,#e7b8ff 0%,#b026ff 45%,#5b00a0 100%);box-shadow:0 0 24px rgba(176,38,255,.5)}
-.hoja{width:297mm;height:210mm;max-width:100%;aspect-ratio:297/210;padding:9mm;background:radial-gradient(60% 70% at 100% 0%,rgba(176,38,255,.30),rgba(176,38,255,0) 65%),radial-gradient(50% 60% at 0% 100%,rgba(176,38,255,.18),rgba(176,38,255,0) 70%),#0A090D}
+.visor{width:100%;overflow:hidden}
+.escala{transform-origin:top left;flex:none}
+.hoja{width:297mm;height:210mm;padding:9mm;overflow:hidden;background:radial-gradient(60% 70% at 100% 0%,rgba(176,38,255,.30),rgba(176,38,255,0) 65%),radial-gradient(50% 60% at 0% 100%,rgba(176,38,255,.18),rgba(176,38,255,0) 70%),#0A090D}
 .marco{height:100%;border:1.5px solid rgba(214,139,255,.55);border-radius:5mm;padding:12mm 16mm;display:flex;flex-direction:column;justify-content:space-between}
 .top{display:flex;justify-content:space-between;align-items:flex-start}
 .marca{display:flex;align-items:center;gap:5mm}
@@ -39,13 +41,15 @@ body{margin:0;background:#1a1720;font-family:Manrope,Arial,sans-serif;color:#F1F
 .firma p{margin:0}
 .firma .l{height:.3mm;background:rgba(241,240,244,.35)}
 .firma .k{font-size:3mm;letter-spacing:.14em;color:#8E8A9C}
-@media print{body{background:none;padding:0}.bar{display:none}.hoja{max-width:none}}
-@media (max-width:700px){.hoja{transform-origin:top center}}
+.bar .alt{background:none;border:1px solid rgba(214,139,255,.6);box-shadow:none}
+.aviso{font-size:13px;color:#8E8A9C;text-align:center;margin:0;max-width:520px}
+@media print{html,body{width:297mm;height:210mm;margin:0;padding:0;background:#0A090D;overflow:hidden}.bar,.aviso{display:none}.visor{display:block;width:297mm!important;height:210mm!important}.escala{transform:none!important;margin:0!important;width:297mm!important;height:210mm!important}.hoja{page-break-inside:avoid;break-inside:avoid}}
 </style>
 </head>
 <body>
-<div class="bar"><button type="button" onclick="window.print()">Guardar como PDF</button></div>
-<div class="hoja">
+<div class="bar"><button type="button" id="pdf">Descargar PDF</button><button type="button" class="alt" onclick="window.print()">Imprimir</button></div>
+<p class="aviso" id="estado">El PDF se descarga en tamaño A4 horizontal, listo para guardar o imprimir.</p>
+<div class="visor"><div class="escala"><div class="hoja">
   <div class="marco">
     <div class="top">
       <div class="marca">
@@ -72,6 +76,30 @@ body{margin:0;background:#1a1720;font-family:Manrope,Arial,sans-serif;color:#F1F
       <div class="firma" style="align-items:flex-end;text-align:right"><p style="font-size:4mm">Flor · SnakeSkin Lash Studio</p><div class="l" style="width:100%"></div><p class="k">INSTRUCTORA</p></div>
     </div>
   </div>
-</div>
+</div></div></div>
+<script src="js/html2canvas.min.js"></script>
+<script src="js/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  const esc=document.querySelector('.escala'), hoja=document.querySelector('.hoja'), visor=document.querySelector('.visor');
+  function ajustar(){ const w=hoja.offsetWidth, h=hoja.offsetHeight, k=Math.min(1,visor.clientWidth/w);
+    esc.style.transform='scale('+k+')'; esc.style.width=w+'px'; esc.style.height=h+'px'; visor.style.height=(h*k)+'px'; esc.style.marginLeft=Math.max(0,(visor.clientWidth-w*k)/2)+'px'; }
+  ajustar(); addEventListener('resize',ajustar);
+  const btn=document.getElementById('pdf'), estado=document.getElementById('estado');
+  btn.addEventListener('click',async()=>{
+    btn.disabled=true; const txt=btn.textContent; btn.textContent='Generando PDF…';
+    try{
+      if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+      const canvas=await html2canvas(hoja,{scale:2.5,useCORS:true,backgroundColor:'#0A090D',
+        onclone:d=>{const e=d.querySelector('.escala'); e.style.transform='none'; e.style.marginLeft='0';}});
+      const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.95),'JPEG',0,0,297,210);
+      pdf.save(<?= json_encode('Certificado-SnakeSkin-' . trim(preg_replace('/[^A-Za-z0-9]+/', '-', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $orden['nombre']) ?: 'alumna'), '-') . '.pdf') ?>);
+      estado.textContent='¡Listo! Si no ves el archivo, revisá tus descargas.';
+    }catch(e){ estado.textContent='No se pudo generar el PDF. Probá con el botón Imprimir y elegí "Guardar como PDF".'; }
+    btn.disabled=false; btn.textContent=txt;
+  });
+})();
+</script>
 </body>
 </html>
